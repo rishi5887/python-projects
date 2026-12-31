@@ -1,0 +1,361 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered CampusEye user profile with role-based access control (student, admin, or maintenance staff).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Full name of the user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 180,
+          "description": "User email address."
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Student USN, college ID, or employee ID reference."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin", "maintenance"],
+          "description": "User role; public registrations are always student."
+        },
+        "accountStatus": {
+          "type": "string",
+          "enum": ["active", "inactive"],
+          "description": "Account activation status controlled only by administrators."
+        },
+        "employeeId": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Maintenance staff or admin employee ID."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Optional phone number."
+        },
+        "department": {
+          "type": "string",
+          "enum": [
+            "Plumbing",
+            "Electrical",
+            "Civil / Road Maintenance",
+            "Sanitation / Housekeeping",
+            "General Maintenance"
+          ]
+        },
+        "specialization": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "email", "studentId", "role", "createdAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Campus maintenance complaint submitted by a student.",
+      "type": "object",
+      "properties": {
+        "complaintId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32,
+          "pattern": "^CE-[0-9]{4}-[0-9]{4,}$"
+        },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["garbage", "pothole", "water_leakage", "damaged_equipment"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "imageDataUrl": { "type": "string", "maxLength": 450000 },
+        "aiSuggestion": { "type": "object" },
+        "duplicateMatches": { "type": "array" },
+        "priorityScore": { "type": "number" },
+        "priorityLabel": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "priorityOverrideReason": { "type": "string", "maxLength": 1000 },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "In Progress", "Awaiting Verification", "Resolved"]
+        },
+        "adminRemarks": { "type": "string", "maxLength": 1000 },
+        "staffRemarks": { "type": "string", "maxLength": 1000 },
+        "assignedStaffId": { "type": "string", "maxLength": 128 },
+        "assignedStaffName": { "type": "string", "maxLength": 120 },
+        "assignedBy": { "type": "string", "maxLength": 128 },
+        "assignedAt": { "type": "string", "format": "date-time" },
+        "acceptedAt": { "type": "string", "format": "date-time" },
+        "latestReportId": { "type": "string", "maxLength": 128 },
+        "locationCoords": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "upvoteCount": { "type": "integer" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "complaintId",
+        "userId",
+        "studentName",
+        "studentId",
+        "title",
+        "description",
+        "location",
+        "category",
+        "severity",
+        "imageDataUrl",
+        "duplicateMatches",
+        "priorityScore",
+        "priorityLabel",
+        "status",
+        "adminRemarks",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ComplaintSummary": {
+      "title": "ComplaintSummary",
+      "description": "Sanitized non-PII summary of a complaint for authenticated duplicate detection.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["garbage", "pothole", "water_leakage", "damaged_equipment"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "priorityScore": { "type": "number" },
+        "locationCoords": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "upvoteCount": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "In Progress", "Awaiting Verification", "Resolved"]
+        },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "title", "description", "location", "category", "status", "isDemo", "createdAt"]
+    },
+    "StatusHistory": {
+      "title": "StatusHistory",
+      "description": "Immutable audit record created whenever complaint status, assignment, or priority changes.",
+      "type": "object",
+      "properties": {
+        "complaintDocId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "complaintId": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "complaintOwnerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "previousStatus": {
+          "type": "string",
+          "enum": ["Pending", "In Progress", "Awaiting Verification", "Resolved"]
+        },
+        "newStatus": {
+          "type": "string",
+          "enum": ["Pending", "In Progress", "Awaiting Verification", "Resolved"]
+        },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "updatedByRole": { "type": "string", "enum": ["student", "admin", "maintenance"] },
+        "assignedStaffId": { "type": "string", "maxLength": 128 },
+        "remark": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "complaintDocId",
+        "complaintId",
+        "complaintOwnerId",
+        "previousStatus",
+        "newStatus",
+        "updatedBy",
+        "updatedByName",
+        "remark",
+        "createdAt"
+      ]
+    },
+    "ResolutionReport": {
+      "title": "ResolutionReport",
+      "description": "Completion report and compressed photo submitted by assigned maintenance staff for admin verification.",
+      "type": "object",
+      "properties": {
+        "complaintDocId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "complaintId": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "complaintOwnerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "staffId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "staffName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "staffDepartment": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "workDescription": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "completionImageDataUrl": { "type": "string", "maxLength": 450000 },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["Pending Verification", "Approved", "Rejected"]
+        },
+        "verifiedBy": { "type": "string", "maxLength": 128 },
+        "verifiedByName": { "type": "string", "maxLength": 120 },
+        "verificationRemarks": { "type": "string", "maxLength": 1000 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "verifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "complaintDocId",
+        "complaintId",
+        "complaintOwnerId",
+        "staffId",
+        "staffName",
+        "staffDepartment",
+        "workDescription",
+        "completionImageDataUrl",
+        "verificationStatus",
+        "submittedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app Firestore notification delivered without paid email or SMS APIs.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "recipientRole": { "type": "string", "enum": ["student", "admin", "maintenance"] },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "complaint_submitted",
+            "complaint_assigned",
+            "assignment_changed",
+            "work_started",
+            "status_changed",
+            "report_submitted",
+            "report_approved",
+            "report_rejected",
+            "info_requested",
+            "overdue_alert",
+            "duplicate_upvoted"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "complaintDocId": { "type": "string", "maxLength": 128 },
+        "complaintId": { "type": "string", "maxLength": 32 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recipientId",
+        "recipientRole",
+        "senderId",
+        "senderName",
+        "type",
+        "title",
+        "message",
+        "isRead",
+        "createdAt"
+      ]
+    },
+    "ComplaintCounter": {
+      "title": "ComplaintCounter",
+      "description": "Monotonic sequence counter for generating human-readable CE-YYYY-NNNN complaint IDs.",
+      "type": "object",
+      "properties": {
+        "count": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["count", "updatedAt"]
+    },
+    "ComplaintUpvote": {
+      "title": "ComplaintUpvote",
+      "description": "Single non-PII upvote record per authenticated user per complaint summary to prevent double-voting.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "complaintDocId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "complaintId": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "complaintDocId", "complaintId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles containing role, department, and college/employee identifier."
+    },
+    "/complaints/{complaintDocId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Full campus maintenance complaint records."
+    },
+    "/complaintSummaries/{complaintDocId}": {
+      "schema": { "$ref": "#/entities/ComplaintSummary" },
+      "description": "Non-PII complaint summaries for client-side duplicate detection and live campus heatmap."
+    },
+    "/complaintSummaries/{complaintDocId}/upvotes/{userId}": {
+      "schema": { "$ref": "#/entities/ComplaintUpvote" },
+      "description": "Atomic per-user 'Me Too' upvote records preventing duplicate votes."
+    },
+    "/statusHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/StatusHistory" },
+      "description": "Immutable complaint status, assignment, and priority audit entries."
+    },
+    "/resolutionReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ResolutionReport" },
+      "description": "Maintenance completion reports with compressed photo evidence."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications scoped to recipients or admins."
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/ComplaintCounter" },
+      "description": "Complaint ID sequence counter."
+    }
+  }
+}
